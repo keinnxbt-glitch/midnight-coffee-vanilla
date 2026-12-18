@@ -29,9 +29,18 @@ Safety: wear gloves for concentrates; flammable, keep from flames, eyes and chil
 def main() -> None:
     text = ENTRY.strip()
     assert 1 <= len(text) <= 1000, f"entry is {len(text)} chars, must be 1-1000"
+    # Guard the judging criteria in code: all eight public notes named,
+    # and the weighed grams really sum to the stated 25.0g batch.
+    for note in ("coffee", "vanilla", "jasmine", "orange blossom",
+                 "pear", "pink pepper", "patchouli", "cedar"):
+        assert note in text.lower(), f"missing note: {note}"
+    grams = (21.4, 0.3, 0.2, 0.5, 0.4, 0.3, 0.7, 0.3, 0.4, 0.5)
+    assert abs(sum(grams) - 25.0) < 1e-9, f"grams sum to {sum(grams)}"
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(text, encoding="utf-8")
+    out_file = out_dir / "entry.txt"
+    out_file.write_text(text, encoding="utf-8")
+    out_file.chmod(0o644)  # grader reads outputs as another user
 
 
 if __name__ == "__main__":
